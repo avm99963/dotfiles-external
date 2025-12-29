@@ -327,10 +327,15 @@ workspace 9 output $P12GRAN303Screen $auxScreen $internalScreen
 # Print screen
     bindsym Print exec $flameshotGuiCmd
     bindsym XF86LaunchA exec $flameshotGuiCmd
-    bindsym $mod+P exec $flameshotGuiCmd
+    bindsym $mod+P exec grim -g "$(slurp)" - | wl-copy
+    bindsym $mod+Shift+P exec save-screenshot --area
+    bindsym $mod+Shift+Alt+P exec save-screenshot --current-screen
 
 # Pick color
     bindsym $mod+o exec grim -g "$(slurp -p)" -t ppm - | convert - -format "%[pixel:p{0,0}]" txt:- | tail -n 1 | cut -d " " -f 4 | wl-copy
+
+# Toggle system dark mode
+    bindsym $mod+Shift+O exec darkman toggle
 
 #
 # Resizing containers:
