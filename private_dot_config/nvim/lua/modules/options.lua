@@ -9,13 +9,6 @@ vim.g.mapleader = ','
 vim.o.autoindent = true
 vim.o.expandtab = true -- expand tabs to spaces
 
--- intelligent comments
-vim.opt.comments = {
-  sl = '/*',
-  mb = ' *',
-  elx = ' */',
-}
-
 vim.opt.mouse = 'a'
 vim.opt.ruler = true
 
