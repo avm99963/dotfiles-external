@@ -58,6 +58,14 @@ opt = ["op", "log", "--template", "op_log_with_full_time"]
 s = ["show"]
 sc = ["show", "--tool=:color-words"]
 so = ["--config-toml=ui.editor='{{ .chezmoi.config.destDir }}/.jj-signoff.bash'", "describe"]
+# Squashes the current change to its parent, restoring descendants.
+#
+# This is equivalent to running the proposed `jj squash -r @
+# --restore-descendants`.
+#
+# See https://github.com/jj-vcs/jj/issues/6000, where this alternative to the
+# proposed flag is mentioned.
+squash-and-restore-descendants = ["restore", "--from", "@", "--to", "@-", "--restore-descendants"]
 w = ["util", "exec", "--", "jj-log-watch"]
 
 [template-aliases]
