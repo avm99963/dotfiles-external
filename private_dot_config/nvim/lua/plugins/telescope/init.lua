@@ -14,6 +14,8 @@ return {
     },
     config = function()
       local telescope = require('telescope')
+      local actions = require('telescope.actions')
+      local our_actions = require('plugins.telescope.actions')
       telescope.setup {
         extensions = {
           ['ui-select'] = {
@@ -22,8 +24,20 @@ return {
         },
         defaults = {
           mappings = {
-            i = { ["<c-t>"] = require('trouble.sources.telescope').open },
-            n = { ["<c-t>"] = require('trouble.sources.telescope').open },
+            i = {
+              ["<C-t>"] = require('trouble.sources.telescope').open,
+              ["<C-n>"] = our_actions.add_flags({
+                flags = '--iglob "!**.{test,spec}.*"',
+                prepend = true,
+              }),
+              ["<C-i>"] = our_actions.add_flags({
+                flags = "--iglob",
+                prepend = false,
+              }),
+              -- freeze the current list and start a fuzzy search in the frozen list
+              ["<C-r>"] = actions.to_fuzzy_refine,
+            },
+            n = { ["<C-t>"] = require('trouble.sources.telescope').open },
           },
           file_ignore_patterns = {
             "%.git/",
@@ -43,6 +57,7 @@ return {
       vim.keymap.set('n', 'gi', builtin.lsp_implementations, opts)
       vim.keymap.set('n', '<space>D', builtin.lsp_type_definitions, opts)
       vim.keymap.set('n', 'gr', builtin.lsp_references, opts)
+      vim.keymap.set('n', 'gc', builtin.lsp_incoming_calls, opts)
     end,
   },
 }
