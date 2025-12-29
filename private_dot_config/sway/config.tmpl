@@ -44,6 +44,8 @@ set $auxScreen "LG Electronics LG Ultra HD 0x0000D4DC"
 set $portableScreen "GWD ARZOPA 000000000000"
 set $P12GRAN304Screen "LG Electronics LG FULL HD 409NTUW1Z518"
 set $P12GRAN303Screen "Lenovo Group Limited L27i-30 UNB5WPCM"
+set $GMainScreen "Dell Inc. DELL P3225QE C0N9684"
+set $GSecondaryScreen "Lenovo Group Limited T27QD-40 VNAC8AGL"
 
 set $macKeyboard "1452:598:Apple_Wireless_Keyboard"
 
@@ -61,7 +63,7 @@ output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_2048x1536.png fill
 {{ if eq .chezmoi.hostname "pixelbook" -}}
 output $internalScreen {
   mode 2400x1600@59.982Hz
-  pos 0 165
+  pos 0 0
   scale 1.75
 }
 
@@ -83,6 +85,18 @@ output $portableScreen {
 output $P12GRAN304Screen {
   mode 1920x1080@60.000Hz
   pos -1920 0
+}
+
+output $GMainScreen {
+  mode 3840x2160@59.940Hz
+  pos -820 -1440
+  scale 1.5
+}
+
+output $GSecondaryScreen {
+  mode 2560x1440@99.946Hz
+  pos 1740 -1440
+  transform 90
 }
 
 workspace 1 output $internalScreen
