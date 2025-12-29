@@ -51,7 +51,8 @@ m = ["mail"]
 mail = ["gerrit", "upload", "--revisions", "mutable()::@-"]
 signoff = ["--config-toml=ui.editor='{{ .chezmoi.config.destDir }}/.jj-signoff.bash'", "commit"]
 l = ["log"]
-ll = ["log", "--template", "full"]
+ll = ["log", "--template", "full(false)"]
+ls = ["log", "--template", "full(true)"]
 lll = ["log", "--template", "fuller"]
 opt = ["op", "log", "--template", "op_log_with_full_time"]
 s = ["show"]
@@ -60,29 +61,35 @@ so = ["--config-toml=ui.editor='{{ .chezmoi.config.destDir }}/.jj-signoff.bash'"
 w = ["util", "exec", "--", "jj-log-watch"]
 
 [template-aliases]
-# From https://sourcegraph.com/github.com/martinvonz/jj@0a39cfdbe25977132bcbb669d81124542821cfdc/-/blob/cli/src/config/templates.toml
-full = '''
-if(root,
-  format_root_commit(self),
-  label(if(current_working_copy, "working_copy"),
+# Based on builtin_log_compact from
+# https://github.com/jj-vcs/jj/blob/0a39cfdbe25977132bcbb669d81124542821cfdc/cli/src/config/templates.toml
+#
+# For performance, we don't show the change size for all commits.
+'full(show_sizes)' = 'full(show_sizes, self)'
+'full(show_sizes, commit)' = '''
+if(commit.root(),
+  format_root_commit(commit),
+  label(
+    separate(" ",
+      if(commit.current_working_copy(), "working_copy"),
+      if(commit.immutable(), "immutable", "mutable"),
+      if(commit.conflict(), "conflicted"),
+    ),
     concat(
       separate(" ",
-        format_short_change_id_with_hidden_and_divergent_info(self),
-        format_short_signature(author),
-        format_timestamp(committer.timestamp()),
-        bookmarks,
-        tags,
-        working_copies,
-        git_head,
-        format_short_commit_id(commit_id),
-        if(conflict, label("conflict", "conflict")),
-      ) ++ "\n\n",
+        format_short_commit_header(commit),
+        if(show_sizes && !commit.immutable() && !commit.empty(), format_change_size(commit)),
+      ) ++ "\n",
+      "\n",
       indent("    ",
         separate(" ",
-          if(empty, label("empty", "(empty)")),
-          if(description, description, description_placeholder ++ "\n"),
-        )
-      )++ "\n",
+          if(commit.empty(), empty_commit_marker),
+          if(commit.description(),
+            commit.description(),
+            label(if(commit.empty(), "empty"), description_placeholder),
+          ),
+        ),
+      ) ++ "\n",
     ),
   )
 )
@@ -133,11 +140,38 @@ concat(
 )
 '''
 
+# Returns a size label that can be added to a template
+'format_change_size(commit)' = '_format_change_size_from_actual_size(_change_size_str(commit))'
+'_format_change_size_from_actual_size(size)' = 'label("change_size " ++ size, size)'
+
+# Calculates the change size as Gerrit does
+# See https://issues.gerritcodereview.com/issues/40007892
+'_change_size_str(commit)' = '_diff_stat_size_str(commit.diff().stat())'
+'_diff_stat_size_str(diff_stats)' = '_lines_added_removed_size_str(diff_stats.total_added(), diff_stats.total_removed())'
+'_lines_added_removed_size_str(lines_added, lines_removed)' = '''
+  if(lines_added + lines_removed < 10, "XS",
+    if(lines_added + lines_removed < 50, "S",
+      if(lines_added + lines_removed < 250, "M",
+        if(lines_added + lines_removed < 1000, "L",
+          "XL"
+        )
+      )
+    )
+  )
+'''
+
 [revset-aliases]
-"desc(pattern)" = "description(pattern)"
+"desc(pattern)" = "description(substring:\"pattern\")"
 "non-pushed" = "remote_bookmarks().. & mine()"
 "non-uploaded" = "non-pushed"
 
 [fix.tools.prettier]
 command = ["npx", "prettier", "--stdin-filepath=$path"]
 patterns = ["glob:'**/*.tsx'", "glob:'**/*.ts'", "glob:'**/*.jsx'", "glob:'**/*.js'", "glob:'**/*.css'", "glob:'**/*.scss'", "glob:'**/*.sass'", "glob:'**/*.html'"]
+
+[colors]
+"change_size XS" = "green"
+"change_size S" = "green"
+"change_size M" = "yellow"
+"change_size L" = "red"
+"change_size XL" = { fg = "red", bold = true }
