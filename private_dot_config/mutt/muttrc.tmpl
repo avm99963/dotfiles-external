@@ -29,5 +29,14 @@ mailboxes +Inbox +[Gmail]/Drafts "+[Gmail]/Sent Mail"
 
 set new_mail_command="notify-send 'New Email' '%n new messages, %u unread.' &"
 set wait_key = no
+
 macro index,pager S "$y<shell-escape>mbsync -a<enter>" "sync all mail with mbsync"
 macro index,pager O "S" "legacy alias to sync all mail with mbsync (use S instead)"
+
+macro pager \cb "\
+  :set my_tmp_pipe_decode=\$pipe_decode\n\
+  :set pipe_decode\n\
+  |urlview\n\
+  :set pipe_decode=\$my_tmp_pipe_decode\n\
+  :unset my_tmp_pipe_decode\n" \
+  'call urlview to extract URLs out of a message'
