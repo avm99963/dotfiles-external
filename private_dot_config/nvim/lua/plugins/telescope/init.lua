@@ -2,7 +2,6 @@ return {
   {
     "nvim-telescope/telescope.nvim", branch = "0.1.x",
     dependencies = {
-      "nvim-treesitter/nvim-treesitter",
       "nvim-telescope/telescope-ui-select.nvim",
       "nvim-lua/plenary.nvim",
       {
