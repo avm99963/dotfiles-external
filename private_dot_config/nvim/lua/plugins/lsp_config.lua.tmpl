@@ -69,6 +69,10 @@ return {
       vim.lsp.config('gopls', {
         capabilities = capabilities
       })
+      vim.lsp.config('fsautocomplete', {
+        capabilities = capabilities
+      })
+      vim.lsp.enable('fsautocomplete')
 
       if not configs.protobuf_pls then
         configs.protobuf_pls = {

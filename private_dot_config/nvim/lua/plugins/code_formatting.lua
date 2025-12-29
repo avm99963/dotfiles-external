@@ -39,6 +39,9 @@ return {
         go = {
           lsp_format = "prefer",
         },
+        fsharp = {
+          lsp_format = "prefer",
+        },
       },
       default_format_opts = {
         lsp_format = 'never',
