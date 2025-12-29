@@ -1,0 +1,15 @@
+#!/bin/bash
+
+if pgrep -f 'restic backup' > /dev/null; then
+  echo 'restic is already running...' 1>&2
+  exit 0
+fi
+
+set -e
+set -v
+
+# Here we set up the RESTIC_* environment variables.
+# These are not available in the public repo, sorry.
+
+restic unlock
+restic backup /home/avm99963 --exclude-caches --exclude-file=/home/avm99963/.config/restic/excludes.txt
